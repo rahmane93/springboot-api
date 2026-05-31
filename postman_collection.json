@@ -1,0 +1,341 @@
+{
+  "info": {
+    "_postman_id": "550e8400-e29b-41d4-a716-446655440000",
+    "name": "API Gestion",
+    "description": "Collection Postman pour l'API de gestion - Spring Boot\n\nBase URL: http://localhost:8080\n\nAuthentification:\n- Endpoints publics: /api/auth/login\n- Endpoints protégés: Bearer Token JWT requis dans Authorization header",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.token) {",
+                  "        pm.environment.set('token', jsonData.data.token);",
+                  "        pm.environment.set('userRole', jsonData.data.role);",
+                  "        pm.environment.set('userEmail', jsonData.data.email);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@api.com\",\n  \"motDePasse\": \"Admin1234!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Authentification et obtention du token JWT\n\nCredentials par défaut:\n- Email: admin@api.com\n- Mot de passe: Admin1234!\n- Rôle: ADMIN\n\nLe token est automatiquement sauvegardé dans la variable d'environnement 'token'"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "Create Product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"libelle\": \"Ordinateur Portable\",\n  \"prix\": 1299.99\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"]
+            },
+            "description": "Créer un nouveau produit (ADMIN uniquement)\n\nRetour: 201 Created avec le produit créé incluant l'UUID généré"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"]
+            },
+            "description": "Récupérer la liste de tous les produits actifs\n\nAccès: ADMIN ou EXPLOITANT\nRetour: Liste de produits (vide si aucun)"
+          },
+          "response": []
+        },
+        {
+          "name": "Search Products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/search?q=ordinateur",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "ordinateur"
+                }
+              ]
+            },
+            "description": "Rechercher des produits par libellé\n\nParamètre:\n- q: terme de recherche\n\nAccès: ADMIN ou EXPLOITANT"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Product",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"libelle\": \"Ordinateur Portable Pro\",\n  \"prix\": 1599.99\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products/550e8400-e29b-41d4-a716-446655440000",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "api",
+                "products",
+                "550e8400-e29b-41d4-a716-446655440000"
+              ]
+            },
+            "description": "Mettre à jour un produit existant (ADMIN uniquement)\n\nParamètre URL:\n- id: UUID du produit à modifier\n\nRetour: 200 OK avec le produit mis à jour"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Product",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/550e8400-e29b-41d4-a716-446655440000",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "api",
+                "products",
+                "550e8400-e29b-41d4-a716-446655440000"
+              ]
+            },
+            "description": "Supprimer un produit (suppression logique, soft delete - ADMIN uniquement)\n\nParamètre URL:\n- id: UUID du produit à supprimer\n\nRetour: 200 OK - le produit reste en base mais est marqué comme supprimé"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Dupont\",\n  \"prenom\": \"Jean\",\n  \"email\": \"jean.dupont@example.com\",\n  \"motDePasse\": \"SecurePassword123!\",\n  \"role\": \"EXPLOITANT\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users"]
+            },
+            "description": "Créer un nouveau compte utilisateur (ADMIN uniquement)\n\nRôles disponibles: ADMIN, EXPLOITANT\nLe compte créé sera INACTIF par défaut.\nL'ADMIN doit ensuite l'activer via le endpoint /activate.\n\nRetour: 201 Created avec le profil utilisateur (sans mot de passe)"
+          },
+          "response": []
+        },
+        {
+          "name": "Activate User",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/550e8400-e29b-41d4-a716-446655440000/activate",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "api",
+                "users",
+                "550e8400-e29b-41d4-a716-446655440000",
+                "activate"
+              ]
+            },
+            "description": "Activer un compte utilisateur (ADMIN uniquement)\n\nParamètre URL:\n- id: UUID de l'utilisateur à activer\n\nAprès activation, l'utilisateur peut se connecter via POST /api/auth/login.\n\nRetour: 200 OK avec le profil mis à jour (actif = true)"
+          },
+          "response": []
+        },
+        {
+          "name": "Update User Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Dupont\",\n  \"prenom\": \"Jean-Pierre\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users/550e8400-e29b-41d4-a716-446655440000/profile",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "api",
+                "users",
+                "550e8400-e29b-41d4-a716-446655440000",
+                "profile"
+              ]
+            },
+            "description": "Mettre à jour le profil d'un utilisateur (nom et prénom)\n\nParamètre URL:\n- id: UUID de l'utilisateur\n\nRights: L'utilisateur connecté peut uniquement modifier son propre profil.\n\nRetour: 200 OK avec le profil mis à jour"
+          },
+          "response": []
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ancienMotDePasse\": \"SecurePassword123!\",\n  \"nouveauMotDePasse\": \"NewSecurePassword456!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users/550e8400-e29b-41d4-a716-446655440000/password",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "api",
+                "users",
+                "550e8400-e29b-41d4-a716-446655440000",
+                "password"
+              ]
+            },
+            "description": "Changer le mot de passe d'un utilisateur\n\nParamètre URL:\n- id: UUID de l'utilisateur\n\nSécurité: L'ancien mot de passe doit être fourni (propriétaire du compte seulement).\nL'utilisateur connecté peut uniquement changer son propre mot de passe.\n\nRetour: 200 OK avec message de confirmation"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.environment.get('baseUrl')) {",
+          "    pm.environment.set('baseUrl', 'http://localhost:8080');",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userRole",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userEmail",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
